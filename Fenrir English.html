@@ -1,0 +1,514 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Fenrir English</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* Layout: one left-aligned terminal-style column; mono labels, hairline rules, a single raised flashcard as the focal object */
+:root {
+  --bg: #0c1117;
+  --surface: #131a22;
+  --line: #243040;
+  --fg: #dbe4ee;
+  --muted: #8c9db1;
+  --accent: #4cc9f0;
+  --accent-ink: #06222c;
+  --warn: #f5b942;
+  --good: #4fd1a1;
+  --bad: #ff7a7a;
+  --font-display: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f3f6f9;
+    --surface: #ffffff;
+    --line: #d3dce6;
+    --fg: #0f1b2a;
+    --muted: #53657a;
+    --accent: #0b6e99;
+    --accent-ink: #ffffff;
+    --warn: #8a5a00;
+    --good: #137a4f;
+    --bad: #b3261e;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f3f6f9;
+  --surface: #ffffff;
+  --line: #d3dce6;
+  --fg: #0f1b2a;
+  --muted: #53657a;
+  --accent: #0b6e99;
+  --accent-ink: #ffffff;
+  --warn: #8a5a00;
+  --good: #137a4f;
+  --bad: #b3261e;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.wrap { max-width: 960px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+p { margin: 0; }
+
+/* top bar */
+.top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 16px; border-bottom: 1px solid var(--line); }
+.brand { font-family: var(--font-display); font-weight: 700; font-size: .95rem; letter-spacing: .02em; padding: 10px 0; }
+.brand span { color: var(--accent); }
+.tabs { display: flex; flex-wrap: wrap; }
+.tab {
+  font-family: var(--font-display); font-size: .85rem;
+  background: none; border: 0; border-bottom: 2px solid transparent;
+  color: var(--muted); padding: 10px 0; margin-left: 20px; min-height: 44px; cursor: pointer;
+}
+.tab:first-child { margin-left: 0; }
+.tab:hover { color: var(--fg); }
+.tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+.tab:focus-visible, .btn:focus-visible, .chip:focus-visible, .opt:focus-visible, .link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* hero */
+.hero { padding-block: 40px 24px; }
+.prompt { font-family: var(--font-display); color: var(--muted); font-size: .85rem; margin-bottom: 14px; }
+.prompt b { color: var(--accent); font-weight: 500; }
+h1 { font-size: clamp(1.9rem, 5.5vw, 3.1rem); line-height: 1.12; letter-spacing: -.02em; margin-bottom: 16px; max-width: 18ch; }
+h1 .hl { color: var(--accent); }
+.cursor { display: inline-block; width: .55ch; height: .95em; background: var(--accent); margin-left: 6px; vertical-align: -.1em; animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cursor { animation: none; } .bar span { transition: none; } }
+.lead { color: var(--muted); max-width: 56ch; }
+
+.status { display: flex; flex-wrap: wrap; gap: 6px 28px; font-family: var(--font-display); font-size: .82rem; color: var(--muted); padding: 12px 0; border-top: 1px dashed var(--line); }
+.status b { color: var(--fg); font-weight: 500; }
+.bar { height: 3px; background: var(--line); margin-bottom: 32px; }
+.bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+
+/* sections */
+.view h2 { font-size: 1.1rem; margin-bottom: 6px; }
+.view .sub { color: var(--muted); margin-bottom: 20px; max-width: 60ch; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.chip {
+  font-family: var(--font-display); font-size: .8rem;
+  padding: 6px 12px; min-height: 36px;
+  border: 1px solid var(--line); border-radius: 4px; background: none; color: var(--muted); cursor: pointer;
+}
+.chip:hover { color: var(--fg); }
+.chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+
+.btn {
+  font-family: var(--font-display); font-size: .85rem;
+  padding: 10px 16px; min-height: 44px;
+  border: 1px solid var(--line); border-radius: 4px; background: none; color: var(--fg); cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.again { border-color: var(--warn); color: var(--warn); }
+.btn.again:hover { background: color-mix(in srgb, var(--warn) 12%, transparent); }
+.btn.good { border-color: var(--good); color: var(--good); }
+.btn.good:hover { background: color-mix(in srgb, var(--good) 12%, transparent); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+.actions .grow { flex: 1 1 auto; }
+.count { font-family: var(--font-display); font-size: .82rem; color: var(--muted); }
+
+/* flashcard and quiz box */
+.card, .qbox {
+  border: 1px solid var(--line); border-radius: 6px; background: var(--surface);
+  padding: 22px; min-height: 280px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+}
+.card { cursor: pointer; }
+.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.card-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.tag { font-family: var(--font-display); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.tag.done { color: var(--good); }
+.card-mid { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.word { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.2rem, 8vw, 3.6rem); line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.word.uz { font-size: clamp(1.5rem, 5vw, 2.3rem); }
+.forms { font-family: var(--font-display); color: var(--accent); font-size: .95rem; }
+.ex { max-width: 52ch; }
+.ex-uz { color: var(--muted); max-width: 52ch; }
+.hint { font-family: var(--font-display); font-size: .78rem; color: var(--muted); }
+.empty { border: 1px dashed var(--line); border-radius: 6px; padding: 28px 22px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+
+.qbox { min-height: 0; }
+.meta { font-family: var(--font-display); font-size: .8rem; color: var(--muted); }
+.qlabel { color: var(--muted); }
+.opts { display: grid; gap: 10px; }
+.opt {
+  text-align: left; font-family: var(--font-body); font-size: 1rem;
+  padding: 12px 14px; min-height: 48px;
+  border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--fg); cursor: pointer;
+}
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt:disabled { cursor: default; color: var(--fg); }
+.opt.ok { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, var(--bg)); }
+.opt.no { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--bg)); }
+.feedback { border-top: 1px dashed var(--line); padding-top: 14px; display: flex; flex-direction: column; gap: 4px; }
+.feedback .verdict { font-family: var(--font-display); font-weight: 700; }
+.feedback .verdict.ok { color: var(--good); }
+.feedback .verdict.no { color: var(--bad); }
+.missed { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.missed li { font-family: var(--font-display); font-size: .9rem; }
+.missed li span { color: var(--muted); }
+.result-score { font-family: var(--font-display); font-size: clamp(2rem, 7vw, 3rem); font-weight: 700; color: var(--accent); }
+
+/* grammar */
+.scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; min-width: 620px; }
+th, td { text-align: left; vertical-align: top; padding: 12px 14px 12px 0; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+td.tense { font-family: var(--font-display); font-weight: 700; white-space: nowrap; }
+td.formula { font-family: var(--font-display); color: var(--accent); font-size: .9rem; }
+td small { display: block; color: var(--muted); }
+.tips { margin: 28px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; max-width: 64ch; }
+.tips li { padding-left: 16px; border-left: 2px solid var(--line); }
+.tips code { font-family: var(--font-display); color: var(--accent); }
+
+/* contact */
+.contact { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); }
+.contact h2 { font-size: 1.1rem; margin-bottom: 6px; }
+.contact .sub { color: var(--muted); margin-bottom: 16px; }
+.links { display: flex; flex-wrap: wrap; gap: 12px; }
+.link { display: flex; flex-direction: column; gap: 2px; padding: 12px 18px; min-width: 210px; border: 1px solid var(--line); border-radius: 4px; text-decoration: none; color: var(--fg); background: var(--surface); }
+.link:hover { border-color: var(--accent); }
+.link small { font-family: var(--font-display); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.link strong { font-family: var(--font-display); font-weight: 500; color: var(--accent); overflow-wrap: anywhere; }
+.foot { margin-top: 28px; font-family: var(--font-display); font-size: .78rem; color: var(--muted); }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">fenrir<span>@</span>english</div>
+    <nav class="tabs" role="tablist" aria-label="Bo'limlar">
+      <button class="tab" role="tab" id="tab-cards" aria-selected="true" aria-controls="view-cards">Kartochkalar</button>
+      <button class="tab" role="tab" id="tab-quiz" aria-selected="false" aria-controls="view-quiz">Test</button>
+      <button class="tab" role="tab" id="tab-grammar" aria-selected="false" aria-controls="view-grammar">Grammatika</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <p class="prompt"><b>$</b> learn --lang english --daily 10</p>
+    <h1>Ingliz tilini <span class="hl">tizimli</span> o'rgan<span class="cursor" aria-hidden="true"></span></h1>
+    <p class="lead">Kartochkalar bilan so'z yodlang, testda tekshiring, grammatikani bir qarashda ko'ring. Kuniga 10 ta so'z yetarli.</p>
+  </section>
+
+  <div class="status" aria-label="Yutuqlar">
+    <span>o'rganilgan: <b id="st-words">0/32</b></span>
+    <span>ketma-ket kun: <b id="st-streak">1 kun</b></span>
+    <span>test rekordi: <b id="st-best">—</b></span>
+  </div>
+  <div class="bar" aria-hidden="true"><span id="bar"></span></div>
+
+  <main>
+    <section class="view" id="view-cards" role="tabpanel" aria-labelledby="tab-cards">
+      <h2>Kartochkalar</h2>
+      <p class="sub">So'zni ko'ring, tarjimasini eslang, keyin kartani bosing. Bilsangiz "Bilaman", bilmasangiz "Yana takrorla".</p>
+      <div class="chips" id="card-chips"></div>
+      <div id="card-root"></div>
+      <div class="actions" id="card-actions"></div>
+    </section>
+
+    <section class="view" id="view-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+      <h2>Test</h2>
+      <p class="sub">10 ta savol. Ba'zilarida inglizchasini, ba'zilarida tarjimasini topasiz.</p>
+      <div id="quiz-root" aria-live="polite"></div>
+    </section>
+
+    <section class="view" id="view-grammar" role="tabpanel" aria-labelledby="tab-grammar" hidden>
+      <h2>Grammatika</h2>
+      <p class="sub">Eng ko'p ishlatiladigan zamonlar. Formulani yodlab, misolni o'zingizcha o'zgartirib ko'ring.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Zamon</th><th>Formula</th><th>Misol</th><th>Qachon ishlatiladi</th></tr></thead>
+          <tbody>
+            <tr><td class="tense">Present Simple</td><td class="formula">S + V1<br>(he/she/it + V-s)</td><td>I read books every day.<small>Men har kuni kitob o'qiyman.</small></td><td>Odat va doimiy faktlar</td></tr>
+            <tr><td class="tense">Present Continuous</td><td class="formula">am / is / are + V-ing</td><td>I am studying now.<small>Men hozir o'qiyapman.</small></td><td>Hozir davom etayotgan ish</td></tr>
+            <tr><td class="tense">Past Simple</td><td class="formula">S + V2</td><td>We visited Samarkand last year.<small>Biz o'tgan yili Samarqandga bordik.</small></td><td>O'tmishda tugagan ish</td></tr>
+            <tr><td class="tense">Present Perfect</td><td class="formula">have / has + V3</td><td>I have finished my homework.<small>Men uy vazifamni tugatdim.</small></td><td>Natijasi hozir ham sezilayotgan ish</td></tr>
+            <tr><td class="tense">Future Simple</td><td class="formula">will + V1</td><td>I will call you tomorrow.<small>Ertaga sizga qo'ng'iroq qilaman.</small></td><td>Qaror, va'da, taxmin</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="tips">
+        <li><code>a / an</code>: unli <em>tovush</em> oldidan <code>an</code> keladi (<code>an hour</code>, <code>an apple</code>), undosh tovush oldidan <code>a</code> (<code>a university</code>).</li>
+        <li><code>much / many</code>: sanaladigan narsalar bilan <code>many</code> (<code>many books</code>), sanalmaydigan narsalar bilan <code>much</code> (<code>much time</code>).</li>
+        <li><code>he / she / it</code> bilan Present Simple'da fe'lga <code>-s</code> qo'shiladi: <code>he works</code>, <code>she goes</code>.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="contact">
+    <h2>Aloqa</h2>
+    <p class="sub">Savol, taklif yoki hamkorlik bo'lsa yozing.</p>
+    <div class="links">
+      <a class="link" href="https://t.me/ANONYMOUS_FSD" target="_blank" rel="noopener noreferrer"><small>Telegram</small><strong>@ANONYMOUS_FSD</strong></a>
+      <a class="link" href="https://www.instagram.com/hack.uzb/" target="_blank" rel="noopener noreferrer"><small>Instagram</small><strong>@hack.uzb</strong></a>
+    </div>
+    <p class="foot">&copy; 2026 Fenrir. Shaxsiy ingliz tili sayti.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var WORDS = [
+    { cat: "daily", en: "achieve", uz: "erishmoq", ex: "She worked hard to achieve her goal.", exUz: "U maqsadiga erishish uchun qattiq mehnat qildi." },
+    { cat: "daily", en: "improve", uz: "yaxshilamoq", ex: "I want to improve my English every day.", exUz: "Men ingliz tilimni har kuni yaxshilamoqchiman." },
+    { cat: "daily", en: "habit", uz: "odat", ex: "Reading before bed is a good habit.", exUz: "Uxlashdan oldin kitob o'qish yaxshi odat." },
+    { cat: "daily", en: "effort", uz: "sa'y-harakat", ex: "Learning a language takes time and effort.", exUz: "Til o'rganish vaqt va sa'y-harakat talab qiladi." },
+    { cat: "daily", en: "deadline", uz: "oxirgi muddat", ex: "The deadline for the project is Friday.", exUz: "Loyihaning oxirgi muddati juma kuni." },
+    { cat: "daily", en: "borrow", uz: "qarzga olmoq", ex: "Can I borrow your pen?", exUz: "Ruchkangizni vaqtincha olib tursam bo'ladimi?" },
+    { cat: "daily", en: "lend", uz: "qarzga bermoq", ex: "Could you lend me some money?", exUz: "Menga biroz pul qarz bera olasizmi?" },
+    { cat: "daily", en: "reliable", uz: "ishonchli", ex: "He is a reliable friend.", exUz: "U ishonchli do'st." },
+    { cat: "daily", en: "challenge", uz: "sinov, qiyin vazifa", ex: "Every new language is a challenge.", exUz: "Har bir yangi til bu sinov." },
+    { cat: "daily", en: "schedule", uz: "jadval, reja", ex: "My schedule is full today.", exUz: "Bugun jadvalim band." },
+
+    { cat: "cyber", en: "password", uz: "parol", ex: "Never share your password with anyone.", exUz: "Parolingizni hech kim bilan ulashmang." },
+    { cat: "cyber", en: "encryption", uz: "shifrlash", ex: "Encryption protects data from being read.", exUz: "Shifrlash ma'lumotni o'qilishdan himoya qiladi." },
+    { cat: "cyber", en: "vulnerability", uz: "zaiflik", ex: "The team found a serious vulnerability.", exUz: "Jamoa jiddiy zaiflik topdi." },
+    { cat: "cyber", en: "firewall", uz: "xavfsizlik devori", ex: "The firewall blocks suspicious traffic.", exUz: "Xavfsizlik devori shubhali trafikni to'sadi." },
+    { cat: "cyber", en: "network", uz: "tarmoq", ex: "The office network is down.", exUz: "Ofis tarmog'i ishlamayapti." },
+    { cat: "cyber", en: "breach", uz: "ma'lumot sizib chiqishi", ex: "The company reported a data breach.", exUz: "Kompaniya ma'lumotlar sizib chiqqanini e'lon qildi." },
+    { cat: "cyber", en: "authentication", uz: "shaxsni tasdiqlash", ex: "Two-factor authentication adds extra security.", exUz: "Ikki bosqichli tasdiqlash qo'shimcha xavfsizlik beradi." },
+    { cat: "cyber", en: "malware", uz: "zararli dastur", ex: "This file contains malware.", exUz: "Bu faylda zararli dastur bor." },
+    { cat: "cyber", en: "backup", uz: "zaxira nusxa", ex: "Make a backup before you update the system.", exUz: "Tizimni yangilashdan oldin zaxira nusxa oling." },
+    { cat: "cyber", en: "patch", uz: "yamoq, tuzatish", ex: "Install the latest security patch.", exUz: "Eng so'nggi xavfsizlik yamog'ini o'rnating." },
+    { cat: "cyber", en: "permission", uz: "ruxsat", ex: "You need permission to open this folder.", exUz: "Bu papkani ochish uchun ruxsat kerak." },
+    { cat: "cyber", en: "threat", uz: "tahdid", ex: "Phishing is a common online threat.", exUz: "Fishing keng tarqalgan onlayn tahdid." },
+
+    { cat: "verbs", en: "go", uz: "bormoq", forms: "go · went · gone", ex: "I went to the library yesterday.", exUz: "Kecha kutubxonaga bordim." },
+    { cat: "verbs", en: "see", uz: "ko'rmoq", forms: "see · saw · seen", ex: "I have never seen this tool before.", exUz: "Bu vositani avval hech qachon ko'rmaganman." },
+    { cat: "verbs", en: "take", uz: "olmoq", forms: "take · took · taken", ex: "She took the exam last week.", exUz: "U o'tgan hafta imtihon topshirdi." },
+    { cat: "verbs", en: "write", uz: "yozmoq", forms: "write · wrote · written", ex: "He wrote a short script.", exUz: "U qisqa skript yozdi." },
+    { cat: "verbs", en: "speak", uz: "gapirmoq", forms: "speak · spoke · spoken", ex: "We spoke English all evening.", exUz: "Biz kechqurun bo'yi inglizcha gaplashdik." },
+    { cat: "verbs", en: "know", uz: "bilmoq", forms: "know · knew · known", ex: "I knew the answer.", exUz: "Men javobni bilardim." },
+    { cat: "verbs", en: "choose", uz: "tanlamoq", forms: "choose · chose · chosen", ex: "They chose a strong password.", exUz: "Ular kuchli parol tanlashdi." },
+    { cat: "verbs", en: "build", uz: "qurmoq, yaratmoq", forms: "build · built · built", ex: "He built his own website.", exUz: "U o'z saytini yaratdi." },
+    { cat: "verbs", en: "begin", uz: "boshlamoq", forms: "begin · began · begun", ex: "The lesson has already begun.", exUz: "Dars allaqachon boshlangan." },
+    { cat: "verbs", en: "break", uz: "sindirmoq, buzmoq", forms: "break · broke · broken", ex: "Someone broke the lock.", exUz: "Kimdir qulfni buzdi." }
+  ];
+  WORDS.forEach(function (w, i) { w.id = i; });
+  var CATS = { all: "Hammasi", daily: "Kundalik", cyber: "Cyber & IT", verbs: "Fe'llar" };
+  var CAT_KEYS = ["all", "daily", "cyber", "verbs"];
+
+  function $(s) { return document.querySelector(s); }
+  function load(k, def) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function h(tag, props) {
+    var e = document.createElement(tag);
+    if (props) for (var k in props) {
+      var v = props[k];
+      if (v === false || v == null) continue;
+      if (k === "class") e.className = v;
+      else if (k.indexOf("on") === 0) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? "" : v);
+    }
+    for (var i = 2; i < arguments.length; i++) {
+      var kids = [].concat(arguments[i]);
+      for (var j = 0; j < kids.length; j++) {
+        var c = kids[j];
+        if (c == null || c === false) continue;
+        e.append(c.nodeType ? c : document.createTextNode(c));
+      }
+    }
+    return e;
+  }
+
+  /* saved progress */
+  var known = new Set(load("fe_known", []));
+  var best = load("fe_best", null);
+  var st = load("fe_streak", { last: "", count: 0 });
+  function dstr(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  var now = new Date(), today = dstr(now), yest = new Date(now);
+  yest.setDate(yest.getDate() - 1);
+  if (st.last !== today) { st.count = st.last === dstr(yest) ? st.count + 1 : 1; st.last = today; save("fe_streak", st); }
+
+  function renderStatus() {
+    $("#st-words").textContent = known.size + "/" + WORDS.length;
+    $("#st-streak").textContent = st.count + " kun";
+    $("#st-best").textContent = best == null ? "—" : best + "%";
+    $("#bar").style.width = (known.size / WORDS.length * 100) + "%";
+  }
+
+  /* tabs */
+  var VIEWS = ["cards", "quiz", "grammar"];
+  function show() {
+    var hsh = location.hash.slice(1);
+    if (VIEWS.indexOf(hsh) < 0) hsh = "cards";
+    VIEWS.forEach(function (v) {
+      $("#view-" + v).hidden = v !== hsh;
+      $("#tab-" + v).setAttribute("aria-selected", v === hsh ? "true" : "false");
+    });
+  }
+  VIEWS.forEach(function (v) {
+    $("#tab-" + v).addEventListener("click", function () { try { location.hash = v; } catch (e) {} show2(v); });
+  });
+  function show2(v) { if (location.hash.slice(1) !== v) { VIEWS.forEach(function (x) { $("#view-" + x).hidden = x !== v; $("#tab-" + x).setAttribute("aria-selected", x === v ? "true" : "false"); }); } }
+  window.addEventListener("hashchange", show);
+
+  function chipRow(current, onPick, extra) {
+    var row = [];
+    CAT_KEYS.forEach(function (k) {
+      row.push(h("button", { class: "chip", type: "button", "aria-pressed": current === k ? "true" : "false", onclick: function () { onPick(k); } }, CATS[k]));
+    });
+    return row.concat(extra || []);
+  }
+
+  /* flashcards */
+  var cardCat = "all", onlyNew = false, order = WORDS.slice(), deck = [], idx = 0, flipped = false, keyFlip = false;
+  function buildDeck() {
+    deck = order.filter(function (w) { return (cardCat === "all" || w.cat === cardCat) && (!onlyNew || !known.has(w.id)); });
+    if (idx >= deck.length) idx = 0;
+  }
+  function speak(t) {
+    try { var u = new SpeechSynthesisUtterance(t); u.lang = "en-US"; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+  }
+  function go(d) { idx = (idx + d + deck.length) % deck.length; flipped = false; renderCard(); }
+  function flip() { flipped = !flipped; renderCard(); }
+  function mark(isKnown) {
+    var w = deck[idx];
+    if (isKnown) known.add(w.id); else known.delete(w.id);
+    save("fe_known", Array.from(known));
+    renderStatus();
+    if (onlyNew && isKnown) { flipped = false; renderCard(); } else go(1);
+  }
+  function renderChips() {
+    $("#card-chips").replaceChildren.apply($("#card-chips"), chipRow(cardCat, function (k) { cardCat = k; idx = 0; flipped = false; renderChips(); renderCard(); }, [
+      h("button", { class: "chip", type: "button", "aria-pressed": onlyNew ? "true" : "false", onclick: function () { onlyNew = !onlyNew; idx = 0; flipped = false; renderChips(); renderCard(); } }, "Faqat yangilari")
+    ]));
+  }
+  function renderCard() {
+    buildDeck();
+    var root = $("#card-root"), acts = $("#card-actions");
+    if (!deck.length) {
+      root.replaceChildren(h("div", { class: "empty" },
+        h("p", null, "Bu bo'limdagi barcha so'zlar o'rganildi. Zo'r natija!"),
+        h("button", { class: "btn", type: "button", onclick: function () {
+          WORDS.forEach(function (w) { if (cardCat === "all" || w.cat === cardCat) known.delete(w.id); });
+          save("fe_known", Array.from(known)); renderStatus(); idx = 0; renderCard();
+        } }, "Bo'limni qaytadan boshlash")));
+      acts.replaceChildren();
+      return;
+    }
+    var w = deck[idx];
+    var front = !flipped;
+    var mid = front
+      ? h("div", { class: "card-mid" }, h("div", { class: "word" }, w.en))
+      : h("div", { class: "card-mid" }, h("div", { class: "word uz" }, w.uz), w.forms && h("div", { class: "forms" }, w.forms), h("p", { class: "ex" }, w.ex), h("p", { class: "ex-uz" }, w.exUz));
+    var card = h("div", {
+      class: "card", role: "button", tabindex: "0",
+      "aria-label": front ? "Kartochka: " + w.en + ". Tarjimani ko'rish uchun bosing" : "Tarjima: " + w.uz + ". So'zga qaytish uchun bosing",
+      onclick: function () { keyFlip = false; flip(); },
+      onkeydown: function (e) {
+        if (e.key === " " || e.key === "Enter") { e.preventDefault(); keyFlip = true; flip(); }
+        else if (e.key === "ArrowRight") { keyFlip = true; go(1); }
+        else if (e.key === "ArrowLeft") { keyFlip = true; go(-1); }
+      }
+    },
+      h("div", { class: "card-top" }, h("span", { class: "tag" }, CATS[w.cat]), known.has(w.id) && h("span", { class: "tag done" }, "o'rganilgan")),
+      mid,
+      h("div", { class: "hint" }, front ? "bosing: tarjimani ko'rish" : "bosing: so'zga qaytish"));
+    root.replaceChildren(card);
+    if (keyFlip) { card.focus({ preventScroll: true }); keyFlip = false; }
+    var a = [
+      h("button", { class: "btn", type: "button", onclick: function () { go(-1); } }, "Oldingi"),
+      h("button", { class: "btn", type: "button", onclick: function () { go(1); } }, "Keyingi"),
+      ("speechSynthesis" in window) && h("button", { class: "btn", type: "button", onclick: function () { speak(w.en); } }, "Talaffuz"),
+      h("button", { class: "btn", type: "button", onclick: function () { shuffle(order); idx = 0; flipped = false; renderCard(); } }, "Aralashtirish"),
+      h("span", { class: "grow" }),
+      h("span", { class: "count" }, (idx + 1) + " / " + deck.length),
+      h("button", { class: "btn again", type: "button", onclick: function () { mark(false); } }, "Yana takrorla"),
+      h("button", { class: "btn good", type: "button", onclick: function () { mark(true); } }, "Bilaman")
+    ];
+    acts.replaceChildren.apply(acts, a.filter(Boolean));
+  }
+
+  /* quiz */
+  var qCat = "all", quiz = null;
+  function startQuiz() {
+    var pool = WORDS.filter(function (w) { return qCat === "all" || w.cat === qCat; });
+    var base = pool.length >= 4 ? pool : WORDS;
+    var picks = shuffle(pool.slice()).slice(0, 10);
+    quiz = { i: 0, score: 0, picked: null, missed: [], saved: false, qs: picks.map(function (w) {
+      var dir = Math.random() < 0.5 ? "en" : "uz";
+      var others = shuffle(base.filter(function (x) { return x.id !== w.id; })).slice(0, 3);
+      var opts = shuffle([w].concat(others));
+      return { w: w, dir: dir, opts: opts, correct: opts.indexOf(w) };
+    }) };
+    renderQuiz();
+  }
+  function renderQuiz() {
+    var root = $("#quiz-root");
+    if (!quiz) {
+      root.replaceChildren(
+        h("div", { class: "chips" }, chipRow(qCat, function (k) { qCat = k; renderQuiz(); })),
+        h("div", { class: "actions" },
+          h("button", { class: "btn primary", type: "button", onclick: startQuiz }, "Testni boshlash"),
+          h("span", { class: "count" }, best == null ? "Hali natija yo'q" : "Rekord: " + best + "%")));
+      return;
+    }
+    if (quiz.i >= quiz.qs.length) {
+      var total = quiz.qs.length, pct = Math.round(quiz.score / total * 100);
+      if (!quiz.saved) { quiz.saved = true; if (best == null || pct > best) { best = pct; save("fe_best", best); } renderStatus(); }
+      var msg = pct >= 90 ? "Zo'r natija. Yangi so'zlar uchun boshqa bo'limni tanlang." : pct >= 60 ? "Yaxshi. Xato qilingan so'zlarni takrorlab, yana urinib ko'ring." : "Kartochkalarga qaytib so'zlarni takrorlang, keyin yana urinib ko'ring.";
+      root.replaceChildren(h("div", { class: "qbox" },
+        h("div", { class: "meta" }, "Natija"),
+        h("div", { class: "result-score" }, quiz.score + " / " + total + " (" + pct + "%)"),
+        h("p", null, msg),
+        quiz.missed.length ? h("div", null, h("p", { class: "meta" }, "Xato qilingan so'zlar"), h("ul", { class: "missed" }, quiz.missed.map(function (w) { return h("li", null, w.en, " ", h("span", null, "— " + w.uz)); }))) : null,
+        h("div", { class: "actions" },
+          h("button", { class: "btn primary", type: "button", onclick: startQuiz }, "Qayta boshlash"),
+          h("button", { class: "btn", type: "button", onclick: function () { quiz = null; renderQuiz(); } }, "Bo'lim tanlash"))));
+      return;
+    }
+    var q = quiz.qs[quiz.i], answered = quiz.picked != null;
+    var opts = q.opts.map(function (o, j) {
+      var cls = "opt";
+      if (answered) { if (j === q.correct) cls += " ok"; else if (j === quiz.picked) cls += " no"; }
+      return h("button", { class: cls, type: "button", disabled: answered, onclick: function () { pick(j); } }, q.dir === "en" ? o.uz : o.en);
+    });
+    var ok = answered && quiz.picked === q.correct;
+    var fb = answered ? h("div", { class: "feedback" },
+      h("span", { class: "verdict " + (ok ? "ok" : "no") }, ok ? "To'g'ri" : "Xato: " + q.w.en + " = " + q.w.uz),
+      h("p", { class: "ex" }, q.w.ex),
+      h("p", { class: "ex-uz" }, q.w.exUz),
+      q.w.forms && h("p", { class: "forms" }, q.w.forms),
+      h("div", { class: "actions" }, h("button", { class: "btn primary", type: "button", onclick: nextQ }, quiz.i + 1 === quiz.qs.length ? "Natijani ko'rish" : "Keyingi savol"))) : null;
+    root.replaceChildren(h("div", { class: "qbox" },
+      h("div", { class: "meta" }, "Savol " + (quiz.i + 1) + "/" + quiz.qs.length + " · to'g'ri: " + quiz.score),
+      h("div", null,
+        h("p", { class: "qlabel" }, q.dir === "en" ? "Tarjimasi qaysi?" : "Inglizchasi qaysi?"),
+        h("div", { class: "word" + (q.dir === "uz" ? " uz" : "") }, q.dir === "en" ? q.w.en : q.w.uz)),
+      h("div", { class: "opts" }, opts),
+      fb));
+  }
+  function pick(j) {
+    if (quiz.picked != null) return;
+    quiz.picked = j;
+    var q = quiz.qs[quiz.i];
+    if (j === q.correct) quiz.score++; else quiz.missed.push(q.w);
+    renderQuiz();
+  }
+  function nextQ() { quiz.i++; quiz.picked = null; renderQuiz(); }
+
+  renderStatus();
+  renderChips();
+  renderCard();
+  renderQuiz();
+  show();
+})();
+</script>
+
+</body></html>
